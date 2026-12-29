@@ -1,5 +1,7 @@
 {
   "scenarios": [
-    { "file": "scenario-01.json", "title": "Scenario 1: Three breaks in nine lines" }
+    { "file": "scenario-01.json", "title": "Scenario 1: Three breaks in nine lines" },
+    { "file": "scenario-02.json", "title": "Scenario 2: Loaded twice" },
+    { "file": "scenario-03.json", "title": "Scenario 3: In balance, still broken" }
   ]
 }

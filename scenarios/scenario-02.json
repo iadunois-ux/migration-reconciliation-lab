@@ -1,0 +1,67 @@
+{
+  "id": "scenario-02",
+  "title": "Scenario 2: Loaded twice",
+  "description": "A second migration run. Compare the legacy ledger with the ERP and find what broke. All data is fictitious.",
+  "defaults": { "dept": "017", "mainAccount": "1806", "bpoa": "2026", "epoa": "2026" },
+  "accounts": {
+    "101000": {"name": "Fund Balance With Treasury"},
+    "131000": {"name": "Accounts Receivable"},
+    "175000": {"name": "Equipment"},
+    "211000": {"name": "Accounts Payable", "verify": true},
+    "310000": {"name": "Unexpended Appropriations - Cumulative", "verify": true},
+    "331000": {"name": "Cumulative Results of Operations", "verify": true}
+  },
+  "legacy": [
+    { "id": "L01", "account": "101000", "drcr": "Dr", "amount": 500000 },
+    { "id": "L02", "account": "101000", "drcr": "Dr", "amount": 125000 },
+    { "id": "L03", "account": "131000", "drcr": "Dr", "amount": 25000 },
+    { "id": "L04", "account": "131000", "drcr": "Dr", "amount": 18000 },
+    { "id": "L05", "account": "175000", "drcr": "Dr", "amount": 90000 },
+    { "id": "L06", "account": "211000", "drcr": "Cr", "amount": 43000 },
+    { "id": "L07", "account": "211000", "drcr": "Cr", "amount": 15000 },
+    { "id": "L08", "account": "310000", "drcr": "Cr", "amount": 400000 },
+    { "id": "L09", "account": "331000", "drcr": "Cr", "amount": 300000 }
+  ],
+  "erp": [
+    { "id": "L01", "account": "101000", "drcr": "Dr", "amount": 500000 },
+    { "id": "L02", "account": "101000", "drcr": "Dr", "amount": 125000 },
+    { "id": "L03", "account": "131000", "drcr": "Dr", "amount": 25000 },
+    { "id": "L03", "account": "131000", "drcr": "Dr", "amount": 25000 },
+    { "id": "L04", "account": "131000", "drcr": "Dr", "amount": 18000 },
+    { "id": "L05", "account": "175000", "drcr": "Dr", "amount": 90000, "epoa": "2027" },
+    { "id": "L06", "account": "211000", "drcr": "Cr", "amount": 43000 },
+    { "id": "L07", "account": "310000", "drcr": "Cr", "amount": 15000 },
+    { "id": "L08", "account": "310000", "drcr": "Cr", "amount": 400000 },
+    { "id": "L09", "account": "331000", "drcr": "Cr", "amount": 300000 }
+  ],
+  "expected": {
+    "legacy": { "dr": 758000, "cr": 758000 },
+    "erp": { "dr": 783000, "cr": 758000 }
+  },
+  "errors": [
+    {
+      "lineId": "L03",
+      "type": "duplicate_record",
+      "what": "The 25,000 debit to 131000 (Accounts Receivable) appears once in the legacy ledger and twice in the ERP.",
+      "why": "Receivables are overstated by 25,000 and ERP debits exceed credits by the same amount. The same money could be billed or pursued twice. Check whether a load file or batch was processed more than once before removing the extra record, because other lines may have been repeated with it."
+    },
+    {
+      "lineId": "L05",
+      "type": "wrong_attribute",
+      "what": "The ERP carries this 90,000 Equipment line with EPOA 2027. The legacy ledger has EPOA 2026. BPOA is 2026 in both.",
+      "why": "With BPOA 2026 and EPOA 2027, the line reads as a two-year appropriation instead of the 2026 annual one, so 90,000 sits under a different Treasury account symbol. Debit and credit totals do not change.",
+      "verify": [
+        "Which external reports and Treasury reconciliations would be affected by this EPOA error, and how."
+      ]
+    },
+    {
+      "lineId": "L07",
+      "type": "wrong_mapping",
+      "what": "The legacy ledger records a 15,000 credit in 211000 (Accounts Payable). The ERP records it in 310000.",
+      "why": "A liability has become net position. Amounts owed are understated by 15,000 and net position is overstated by 15,000, so a payment that is due may be overlooked. Both accounts carry credit balances, so the totals give no warning.",
+      "verify": [
+        "The account titles for 211000 and 310000."
+      ]
+    }
+  ]
+}

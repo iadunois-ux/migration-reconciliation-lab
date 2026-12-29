@@ -58,13 +58,14 @@ A line inherits `defaults` unless it sets its own value. Every account used must
 appear in `accounts`; `"verify": true` shows a VERIFY tag beside its title.
 Each error needs `what` and `why`; `verify` is an optional list of open points.
 
-## Open VERIFY items (Scenario 1)
+## Open VERIFY items
 
-- Account titles for 211000, 310000, 331000 and 610000.
+- Account titles for 211000, 310000, 331000 and 610000 (all scenarios).
 - Whether a 15,000 item meets the applicable capitalization threshold.
-- Which external reports and Treasury reconciliations a BPOA error would affect, and how.
+- Which external reports and Treasury reconciliations a BPOA or EPOA error would affect, and how.
+- How and when a Fund Balance With Treasury mapping error would surface in reconciliation (Scenario 3).
 
-After checking one, remove its `verify` entry in `scenarios/scenario-01.json`.
+After checking one, remove its `verify` entry in the scenario files that carry it.
 
 ## Email signup
 
