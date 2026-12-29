@@ -79,6 +79,7 @@ function renderIntro() {
         h('dt', {}, ERROR_TYPES.wrong_attribute), h('dd', {}, 'Dept, Main Account, BPOA or EPOA changed.'),
         h('dt', {}, ERROR_TYPES.duplicate_record), h('dd', {}, 'A line arrived in the ERP more than once.')),
       h('p', { class: 'hint' }, 'Scoring: 1 point for each broken line you flag, 1 more for the right type, minus 1 for each line you flag that is not broken. The lowest score is 0.'),
+      h('p', { class: 'small-screen-tip' }, 'Tip: use a computer if you can. A wide screen shows the legacy and ERP ledgers side by side, which is easier than switching between them.'),
       progressLine(),
       h('label', { for: 'scenario' }, 'Scenario'),
       picker,

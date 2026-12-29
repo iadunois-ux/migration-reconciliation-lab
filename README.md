@@ -38,6 +38,9 @@ npm test
 - Random practice at each level, so there is always a new ledger (`js/generate.js`).
 - Best score per scenario, saved in the learner's own browser only.
 
+It works on a phone, but a computer is recommended: windows at least 1150 pixels
+wide show both ledgers side by side.
+
 ## Add a scenario
 
 1. Copy `scenarios/scenario-01.json` to a new file and edit it.

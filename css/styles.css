@@ -55,6 +55,7 @@ dialog h2 { margin-top: 0; }
 .remove { color: var(--bad); }
 
 .progress { font-weight: 600; }
+.small-screen-tip { border: 1px solid var(--accent); border-radius: 8px; padding: 8px 12px; }
 .sort { margin: 0 0 8px; }
 label.sort select { width: auto; margin: 0 0 0 4px; }
 .big { font-size: 2rem; font-weight: 700; margin: 0; }
@@ -73,6 +74,7 @@ label.sort select { width: auto; margin: 0 0 0 4px; }
 
 @media (min-width: 1150px) {
   .ledgers { grid-template-columns: 1fr 1fr; align-items: start; }
+  .small-screen-tip { display: none; }
 }
 
 /* Phones: one ledger at a time, each line shown as a labelled card. */
