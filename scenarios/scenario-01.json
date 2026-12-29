@@ -1,0 +1,70 @@
+{
+  "id": "scenario-01",
+  "title": "Scenario 1: Three breaks in nine lines",
+  "description": "A nine-line legacy ledger was migrated to a new ERP. Compare the two and find what broke. All data is fictitious.",
+  "defaults": { "dept": "017", "mainAccount": "1806", "bpoa": "2026", "epoa": "2026" },
+  "accounts": {
+    "101000": {"name": "Fund Balance With Treasury"},
+    "131000": {"name": "Accounts Receivable"},
+    "175000": {"name": "Equipment"},
+    "211000": {"name": "Accounts Payable", "verify": true},
+    "310000": {"name": "Unexpended Appropriations - Cumulative", "verify": true},
+    "331000": {"name": "Cumulative Results of Operations", "verify": true},
+    "610000": {"name": "Operating Expenses/Program Costs", "verify": true}
+  },
+  "legacy": [
+    { "id": "L01", "account": "101000", "drcr": "Dr", "amount": 300000 },
+    { "id": "L02", "account": "101000", "drcr": "Dr", "amount": 200000 },
+    { "id": "L03", "account": "131000", "drcr": "Dr", "amount": 40000 },
+    { "id": "L04", "account": "175000", "drcr": "Dr", "amount": 245000 },
+    { "id": "L05", "account": "175000", "drcr": "Dr", "amount": 15000 },
+    { "id": "L06", "account": "211000", "drcr": "Cr", "amount": 77500 },
+    { "id": "L07", "account": "211000", "drcr": "Cr", "amount": 12500 },
+    { "id": "L08", "account": "310000", "drcr": "Cr", "amount": 450000 },
+    { "id": "L09", "account": "331000", "drcr": "Cr", "amount": 260000 }
+  ],
+  "erp": [
+    { "id": "L01", "account": "101000", "drcr": "Dr", "amount": 300000 },
+    { "id": "L02", "account": "101000", "drcr": "Dr", "amount": 200000, "bpoa": "2025" },
+    { "id": "L03", "account": "131000", "drcr": "Dr", "amount": 40000 },
+    { "id": "L04", "account": "175000", "drcr": "Dr", "amount": 245000 },
+    { "id": "L05", "account": "610000", "drcr": "Dr", "amount": 15000 },
+    { "id": "L06", "account": "211000", "drcr": "Cr", "amount": 77500 },
+    { "id": "L08", "account": "310000", "drcr": "Cr", "amount": 450000 },
+    { "id": "L09", "account": "331000", "drcr": "Cr", "amount": 260000 }
+  ],
+  "expected": {
+    "legacy": { "dr": 800000, "cr": 800000 },
+    "erp": { "dr": 800000, "cr": 787500 }
+  },
+  "errors": [
+    {
+      "lineId": "L02",
+      "type": "wrong_attribute",
+      "what": "The ERP carries this 200,000 Fund Balance With Treasury line with BPOA 2025. The legacy ledger has BPOA 2026. EPOA is 2026 in both.",
+      "why": "BPOA and EPOA identify the period of availability of the funds. With BPOA 2025 and EPOA 2026, the line reads as a two-year appropriation instead of the 2026 annual one, so 200,000 sits under a different Treasury account symbol. Debit and credit totals do not change, so only an attribute-level comparison finds it.",
+      "verify": [
+        "Which external reports and Treasury reconciliations would be affected by this BPOA error, and how."
+      ]
+    },
+    {
+      "lineId": "L05",
+      "type": "wrong_mapping",
+      "what": "The legacy ledger records 15,000 in 175000 (Equipment). The ERP records it in 610000.",
+      "why": "An asset has become an expense. Equipment is understated by 15,000 and expenses are overstated by 15,000, which also affects reported net cost. Debits still equal what they were, so the trial balance totals give no warning. A migration should carry the balance across as it was; any reclassification needs its own documented adjustment.",
+      "verify": [
+        "The account title for 610000.",
+        "Whether a 15,000 item meets the capitalization threshold that applies. If it does not, the legacy posting itself would need review."
+      ]
+    },
+    {
+      "lineId": "L07",
+      "type": "missing_record",
+      "what": "The 12,500 credit to 211000 (Accounts Payable) is in the legacy ledger but not in the ERP.",
+      "why": "Liabilities are understated by 12,500 and the ERP is out of balance by the same amount. An obligation that is owed could go unpaid or be hard to support. Trace the record through the load and rejection logs to find where it dropped, then reload it instead of forcing the balance with a plug entry.",
+      "verify": [
+        "The account title for 211000."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "scenarios": [
+    { "file": "scenario-01.json", "title": "Scenario 1: Three breaks in nine lines" }
+  ]
+}
