@@ -1,0 +1,38 @@
+{
+  "id": "scenario-06",
+  "title": "Scenario 6: Warehouse balances",
+  "level": 1,
+  "description": "Supply balances moved from a warehouse system into the ERP. All data is fictitious.",
+  "defaults": {"dept": "017", "mainAccount": "1806", "bpoa": "2026", "epoa": "2026"},
+  "accounts": {
+    "101000": {"name": "Fund Balance With Treasury"},
+    "131000": {"name": "Accounts Receivable"},
+    "151100": {"name": "Operating Materials and Supplies Held for Use", "verify": true},
+    "152100": {"name": "Inventory Purchased for Resale"},
+    "211000": {"name": "Accounts Payable", "verify": true},
+    "310000": {"name": "Unexpended Appropriations - Cumulative", "verify": true},
+    "331000": {"name": "Cumulative Results of Operations", "verify": true}
+  },
+  "legacy": [
+    {"id": "L01", "account": "101000", "drcr": "Dr", "amount": 140000},
+    {"id": "L02", "account": "151100", "drcr": "Dr", "amount": 88000},
+    {"id": "L03", "account": "152100", "drcr": "Dr", "amount": 64000},
+    {"id": "L04", "account": "131000", "drcr": "Dr", "amount": 12500},
+    {"id": "L05", "account": "211000", "drcr": "Cr", "amount": 43500},
+    {"id": "L06", "account": "310000", "drcr": "Cr", "amount": 150000},
+    {"id": "L07", "account": "331000", "drcr": "Cr", "amount": 111000}
+  ],
+  "erp": [
+    {"id": "L02", "account": "152100", "drcr": "Dr", "amount": 88000},
+    {"id": "L03", "account": "152100", "drcr": "Dr", "amount": 64000},
+    {"id": "L04", "account": "131000", "drcr": "Dr", "amount": 12500},
+    {"id": "L05", "account": "211000", "drcr": "Cr", "amount": 43500},
+    {"id": "L06", "account": "310000", "drcr": "Cr", "amount": 150000},
+    {"id": "L07", "account": "331000", "drcr": "Cr", "amount": 111000}
+  ],
+  "expected": {"legacy": {"dr": 304500, "cr": 304500}, "erp": {"dr": 164500, "cr": 304500}},
+  "errors": [
+    {"lineId": "L01", "type": "missing_record", "what": "The 140,000 debit to 101000 (Fund Balance With Treasury) is in the legacy ledger but not in the ERP.", "why": "Fund Balance With Treasury is understated by 140,000, the largest debit on the ledger. A break this size would surface in the Treasury reconciliation, but it should be caught at load time with record counts and control totals."},
+    {"lineId": "L02", "type": "wrong_mapping", "what": "The legacy ledger records an 88,000 debit in 151100 (Operating Materials and Supplies Held for Use). The ERP records it in 152100 (Inventory Purchased for Resale).", "why": "Materials held for the organization's own use now look like goods bought for resale. The two follow different accounting and reporting, so both balances are wrong by 88,000 while the trial balance still agrees.", "verify": ["How these two balances are reported differently in your financial statements."]}
+  ]
+}

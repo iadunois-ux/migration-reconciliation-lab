@@ -1,6 +1,7 @@
 {
   "id": "scenario-03",
   "title": "Scenario 3: In balance, still broken",
+  "level": 2,
   "description": "The ERP trial balance foots: debits equal credits. Is the migration clean? Compare it with the legacy ledger. All data is fictitious.",
   "defaults": { "dept": "017", "mainAccount": "1806", "bpoa": "2026", "epoa": "2026" },
   "accounts": {

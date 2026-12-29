@@ -1,0 +1,44 @@
+{
+  "id": "scenario-09",
+  "title": "Scenario 9: Multi-year money",
+  "level": 2,
+  "description": "Research funds are available for two years and operating funds for one. All data is fictitious.",
+  "defaults": {"dept": "017", "mainAccount": "1319", "bpoa": "2026", "epoa": "2027"},
+  "accounts": {
+    "101000": {"name": "Fund Balance With Treasury"},
+    "141000": {"name": "Advances and Prepayments"},
+    "211000": {"name": "Accounts Payable", "verify": true},
+    "310000": {"name": "Unexpended Appropriations - Cumulative", "verify": true},
+    "331000": {"name": "Cumulative Results of Operations", "verify": true},
+    "610000": {"name": "Operating Expenses/Program Costs", "verify": true}
+  },
+  "legacy": [
+    {"id": "L01", "account": "101000", "drcr": "Dr", "amount": 410000},
+    {"id": "L02", "account": "141000", "drcr": "Dr", "amount": 45000},
+    {"id": "L03", "account": "211000", "drcr": "Cr", "amount": 63000},
+    {"id": "L04", "account": "310000", "drcr": "Cr", "amount": 300000},
+    {"id": "L05", "account": "331000", "drcr": "Cr", "amount": 92000},
+    {"id": "L06", "account": "101000", "drcr": "Dr", "amount": 150000, "mainAccount": "1804", "epoa": "2026"},
+    {"id": "L07", "account": "610000", "drcr": "Dr", "amount": 72000, "mainAccount": "1804", "epoa": "2026"},
+    {"id": "L08", "account": "211000", "drcr": "Cr", "amount": 29000, "mainAccount": "1804", "epoa": "2026"},
+    {"id": "L09", "account": "310000", "drcr": "Cr", "amount": 160000, "mainAccount": "1804", "epoa": "2026"},
+    {"id": "L10", "account": "331000", "drcr": "Cr", "amount": 33000, "mainAccount": "1804", "epoa": "2026"}
+  ],
+  "erp": [
+    {"id": "L01", "account": "101000", "drcr": "Dr", "amount": 410000},
+    {"id": "L02", "account": "141000", "drcr": "Dr", "amount": 45000, "epoa": "2026"},
+    {"id": "L03", "account": "211000", "drcr": "Cr", "amount": 63000},
+    {"id": "L04", "account": "310000", "drcr": "Cr", "amount": 300000},
+    {"id": "L05", "account": "331000", "drcr": "Cr", "amount": 92000},
+    {"id": "L06", "account": "101000", "drcr": "Dr", "amount": 150000, "mainAccount": "1804", "epoa": "2026"},
+    {"id": "L07", "account": "610000", "drcr": "Dr", "amount": 72000},
+    {"id": "L08", "account": "211000", "drcr": "Cr", "amount": 29000, "mainAccount": "1804", "epoa": "2026"},
+    {"id": "L09", "account": "310000", "drcr": "Cr", "amount": 160000, "mainAccount": "1804", "epoa": "2026"},
+    {"id": "L10", "account": "331000", "drcr": "Cr", "amount": 33000, "mainAccount": "1804", "epoa": "2026"}
+  ],
+  "expected": {"legacy": {"dr": 677000, "cr": 677000}, "erp": {"dr": 677000, "cr": 677000}},
+  "errors": [
+    {"lineId": "L02", "type": "wrong_attribute", "what": "The ERP changed this 45,000 debit to 141000 (Advances and Prepayments): EPOA 2027 became 2026.", "why": "A two-year research advance now reads as one-year money. It would appear to expire a year early, and the 2026/2027 account is 45,000 short. Subtotal each Treasury account symbol on its own; each should balance, and this one would stop balancing."},
+    {"lineId": "L07", "type": "wrong_attribute", "what": "The ERP changed this 72,000 debit to 610000 (Operating Expenses/Program Costs): Main Account 1804 became 1319, EPOA 2026 became 2027.", "why": "An operating expense has been charged to the research appropriation. Both the Main Account and the EPOA changed, which suggests the line picked up a whole default funding string. Check other lines from the same load for the same pattern."}
+  ]
+}

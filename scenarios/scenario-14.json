@@ -1,0 +1,54 @@
+{
+  "id": "scenario-14",
+  "title": "Scenario 14: Both sides of the books",
+  "level": 3,
+  "description": "Proprietary and budgetary balances together. The totals on screen combine the two sets. Line order in the ERP has changed. All data is fictitious.",
+  "defaults": {"dept": "017", "mainAccount": "1806", "bpoa": "2026", "epoa": "2026"},
+  "accounts": {
+    "101000": {"name": "Fund Balance With Treasury"},
+    "175000": {"name": "Equipment"},
+    "211000": {"name": "Accounts Payable", "verify": true},
+    "310000": {"name": "Unexpended Appropriations - Cumulative", "verify": true},
+    "331000": {"name": "Cumulative Results of Operations", "verify": true},
+    "411900": {"name": "Other Appropriations Realized"},
+    "445000": {"name": "Unapportioned - Unexpired Authority"},
+    "461000": {"name": "Allotments - Realized Resources"},
+    "480100": {"name": "Undelivered Orders - Obligations, Unpaid"},
+    "490100": {"name": "Delivered Orders - Obligations, Unpaid"},
+    "490200": {"name": "Delivered Orders - Obligations, Paid"}
+  },
+  "legacy": [
+    {"id": "D2189", "account": "101000", "drcr": "Dr", "amount": 300000},
+    {"id": "D2750", "account": "175000", "drcr": "Dr", "amount": 90000},
+    {"id": "D5045", "account": "211000", "drcr": "Cr", "amount": 45000},
+    {"id": "D5190", "account": "310000", "drcr": "Cr", "amount": 250000},
+    {"id": "D5441", "account": "331000", "drcr": "Cr", "amount": 95000},
+    {"id": "D5768", "account": "411900", "drcr": "Dr", "amount": 500000},
+    {"id": "D5964", "account": "461000", "drcr": "Cr", "amount": 90000},
+    {"id": "D7499", "account": "480100", "drcr": "Cr", "amount": 130000},
+    {"id": "D8368", "account": "490100", "drcr": "Cr", "amount": 45000},
+    {"id": "D8645", "account": "490200", "drcr": "Cr", "amount": 90000},
+    {"id": "D9636", "account": "445000", "drcr": "Cr", "amount": 145000}
+  ],
+  "erp": [
+    {"id": "D8368", "account": "480100", "drcr": "Cr", "amount": 45000},
+    {"id": "D7499", "account": "480100", "drcr": "Cr", "amount": 130000},
+    {"id": "D2189", "account": "101000", "drcr": "Dr", "amount": 300000},
+    {"id": "D8645", "account": "490200", "drcr": "Cr", "amount": 90000},
+    {"id": "D5964", "account": "461000", "drcr": "Cr", "amount": 90000},
+    {"id": "D2750", "account": "175000", "drcr": "Dr", "amount": 90000},
+    {"id": "D9636", "account": "445000", "drcr": "Cr", "amount": 145000},
+    {"id": "D5964", "account": "461000", "drcr": "Cr", "amount": 90000},
+    {"id": "D5441", "account": "331000", "drcr": "Cr", "amount": 95000},
+    {"id": "D5045", "account": "211000", "drcr": "Cr", "amount": 45000},
+    {"id": "D5190", "account": "310000", "drcr": "Cr", "amount": 250000},
+    {"id": "D2750", "account": "175000", "drcr": "Dr", "amount": 90000},
+    {"id": "D5768", "account": "411900", "drcr": "Dr", "amount": 500000}
+  ],
+  "expected": {"legacy": {"dr": 890000, "cr": 890000}, "erp": {"dr": 980000, "cr": 980000}},
+  "errors": [
+    {"lineId": "D2750", "type": "duplicate_record", "what": "The 90,000 debit to 175000 (Equipment) appears once in the legacy ledger and twice in the ERP.", "why": "Equipment is overstated by 90,000. A repeated budgetary credit of the same size (the allotment) hides this one in the combined totals, which is why proprietary and budgetary accounts should each be balanced separately."},
+    {"lineId": "D5964", "type": "duplicate_record", "what": "The 90,000 credit to 461000 (Allotments - Realized Resources) appears once in the legacy ledger and twice in the ERP.", "why": "Allotments are overstated by 90,000, showing authority handed down that does not exist. That could lead to obligations above what was really allotted."},
+    {"lineId": "D8368", "type": "wrong_mapping", "what": "The legacy ledger records a 45,000 credit in 490100 (Delivered Orders - Obligations, Unpaid). The ERP records it in 480100 (Undelivered Orders - Obligations, Unpaid).", "why": "A delivered order now looks undelivered. Accounts Payable shows 45,000 owed, but the budgetary side no longer does. Comparing related proprietary and budgetary balances finds this.", "verify": ["The expected relationship between 211000 and 490100 for your agency, including other items that can make them differ."]}
+  ]
+}

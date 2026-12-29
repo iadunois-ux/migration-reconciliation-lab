@@ -1,0 +1,56 @@
+{
+  "id": "scenario-16",
+  "title": "Scenario 16: Three appropriations",
+  "level": 3,
+  "description": "Operating, research and aircraft procurement balances, each with its own period of availability. All data is fictitious.",
+  "defaults": {"dept": "017", "mainAccount": "1804", "bpoa": "2026", "epoa": "2026"},
+  "accounts": {
+    "101000": {"name": "Fund Balance With Treasury"},
+    "131000": {"name": "Accounts Receivable"},
+    "141000": {"name": "Advances and Prepayments"},
+    "172000": {"name": "Construction-in-Progress", "verify": true},
+    "211000": {"name": "Accounts Payable", "verify": true},
+    "310000": {"name": "Unexpended Appropriations - Cumulative", "verify": true},
+    "331000": {"name": "Cumulative Results of Operations", "verify": true}
+  },
+  "legacy": [
+    {"id": "D1095", "account": "101000", "drcr": "Dr", "amount": 220000},
+    {"id": "D1165", "account": "131000", "drcr": "Dr", "amount": 17500},
+    {"id": "D4644", "account": "211000", "drcr": "Cr", "amount": 46000},
+    {"id": "D4713", "account": "310000", "drcr": "Cr", "amount": 150000},
+    {"id": "D4897", "account": "331000", "drcr": "Cr", "amount": 41500},
+    {"id": "D5241", "account": "101000", "drcr": "Dr", "amount": 340000, "mainAccount": "1319", "epoa": "2027"},
+    {"id": "D5668", "account": "141000", "drcr": "Dr", "amount": 38000, "mainAccount": "1319", "epoa": "2027"},
+    {"id": "D5859", "account": "211000", "drcr": "Cr", "amount": 57000, "mainAccount": "1319", "epoa": "2027"},
+    {"id": "D5948", "account": "310000", "drcr": "Cr", "amount": 260000, "mainAccount": "1319", "epoa": "2027"},
+    {"id": "D6923", "account": "331000", "drcr": "Cr", "amount": 61000, "mainAccount": "1319", "epoa": "2027"},
+    {"id": "D7709", "account": "101000", "drcr": "Dr", "amount": 900000, "mainAccount": "1506", "epoa": "2028"},
+    {"id": "D7831", "account": "172000", "drcr": "Dr", "amount": 450000, "mainAccount": "1506", "epoa": "2028"},
+    {"id": "D8319", "account": "211000", "drcr": "Cr", "amount": 125000, "mainAccount": "1506", "epoa": "2028"},
+    {"id": "D8687", "account": "310000", "drcr": "Cr", "amount": 1000000, "mainAccount": "1506", "epoa": "2028"},
+    {"id": "D8872", "account": "331000", "drcr": "Cr", "amount": 225000, "mainAccount": "1506", "epoa": "2028"}
+  ],
+  "erp": [
+    {"id": "D8687", "account": "310000", "drcr": "Cr", "amount": 1000000, "mainAccount": "1506", "epoa": "2028"},
+    {"id": "D4713", "account": "310000", "drcr": "Cr", "amount": 150000},
+    {"id": "D5948", "account": "310000", "drcr": "Cr", "amount": 260000, "mainAccount": "1319", "epoa": "2027"},
+    {"id": "D8319", "account": "211000", "drcr": "Cr", "amount": 125000, "mainAccount": "1506", "epoa": "2028"},
+    {"id": "D6923", "account": "331000", "drcr": "Cr", "amount": 61000, "mainAccount": "1319", "epoa": "2027"},
+    {"id": "D1165", "account": "131000", "drcr": "Dr", "amount": 17500},
+    {"id": "D5859", "account": "211000", "drcr": "Cr", "amount": 57000, "epoa": "2027"},
+    {"id": "D1095", "account": "131000", "drcr": "Dr", "amount": 220000},
+    {"id": "D4897", "account": "331000", "drcr": "Cr", "amount": 41500},
+    {"id": "D7709", "account": "101000", "drcr": "Dr", "amount": 900000, "mainAccount": "1506", "epoa": "2028"},
+    {"id": "D4644", "account": "211000", "drcr": "Cr", "amount": 46000},
+    {"id": "D7831", "account": "172000", "drcr": "Dr", "amount": 450000, "mainAccount": "1506"},
+    {"id": "D5241", "account": "101000", "drcr": "Dr", "amount": 340000, "mainAccount": "1319", "epoa": "2027"},
+    {"id": "D8872", "account": "331000", "drcr": "Cr", "amount": 225000, "mainAccount": "1506", "epoa": "2028"}
+  ],
+  "expected": {"legacy": {"dr": 1965500, "cr": 1965500}, "erp": {"dr": 1927500, "cr": 1965500}},
+  "errors": [
+    {"lineId": "D1095", "type": "wrong_mapping", "what": "The legacy ledger records a 220,000 debit in 101000 (Fund Balance With Treasury). The ERP records it in 131000 (Accounts Receivable).", "why": "220,000 of cash with Treasury now looks like money owed to the organization. The Fund Balance With Treasury reconciliation would break, and collection staff could chase a debt that does not exist."},
+    {"lineId": "D5668", "type": "missing_record", "what": "The 38,000 debit to 141000 (Advances and Prepayments) is in the legacy ledger but not in the ERP.", "why": "A research advance is missing, so no one will follow up on goods already paid for. Research debits fall short by 38,000."},
+    {"lineId": "D5859", "type": "wrong_attribute", "what": "The ERP changed this 57,000 credit to 211000 (Accounts Payable): Main Account 1319 became 1804.", "why": "A research payable has moved to the operating appropriation number while keeping a two-year period, a combination that does not match either original funding string. Invalid combinations like this are a good target for load edits.", "verify": ["Which funding string combinations your ERP and Treasury reporting treat as invalid."]},
+    {"lineId": "D7831", "type": "wrong_attribute", "what": "The ERP changed this 450,000 debit to 172000 (Construction-in-Progress): EPOA 2028 became 2026.", "why": "Three-year procurement money now reads as one-year money. 450,000 would seem to expire two years early. Subtotal each Treasury account symbol on its own; each should balance, and this one would stop balancing."}
+  ]
+}

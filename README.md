@@ -32,16 +32,23 @@ npm test
    **Deploy from a branch**, then branch `main`, folder `/ (root)`, and **Save**.
 4. After a minute or two the site is at `https://<your-username>.github.io/<repository>/`.
 
+## What learners get
+
+- 18 written scenarios in three levels, each with an explanation for every error.
+- Random practice at each level, so there is always a new ledger (`js/generate.js`).
+- Best score per scenario, saved in the learner's own browser only.
+
 ## Add a scenario
 
 1. Copy `scenarios/scenario-01.json` to a new file and edit it.
-2. Add its file name and title to `scenarios/index.json`.
+2. Add its file name, id, level (1 to 3) and title to `scenarios/index.json`.
 3. Run `npm test`.
 
 Rules the tests enforce:
 
 - `expected` holds the totals you intend; they must match the lines.
-- The legacy ledger balances and its line IDs are unique.
+- The legacy ledger balances, each funding string balances by itself (budgetary
+  apart from proprietary), and line IDs are unique.
 - `errors` lists exactly the differences between the two ledgers, one per line ID.
 - Each difference is one of these:
 
@@ -60,12 +67,15 @@ Each error needs `what` and `why`; `verify` is an optional list of open points.
 
 ## Open VERIFY items
 
-- Account titles for 211000, 310000, 331000 and 610000 (all scenarios).
-- Whether a 15,000 item meets the applicable capitalization threshold.
-- Which external reports and Treasury reconciliations a BPOA or EPOA error would affect, and how.
-- How and when a Fund Balance With Treasury mapping error would surface in reconciliation (Scenario 3).
+Account titles for 101000, 131000, 141000, 152100, 175000, 183000, 411900,
+445000, 451000, 461000, 470000, 480100, 490100 and 490200 were checked against
+web search summaries only, not the chart itself. These are tagged VERIFY in the app:
 
-After checking one, remove its `verify` entry in the scenario files that carry it.
+- Account titles: 151100, 172000, 175900, 211000, 221000, 310000, 331000, 570000, 610000.
+- The points listed under `verify` in the scenario files. Search for `"verify": [`.
+
+Also confirm the Treasury account symbols and periods used (017-1319, 1506, 1804,
+1806 and 021-2020). All balances on them are invented.
 
 ## Email signup
 

@@ -1,0 +1,40 @@
+{
+  "id": "scenario-13",
+  "title": "Scenario 13: Obligations in flight",
+  "level": 2,
+  "description": "Budgetary balances from a contract writing system. All data is fictitious.",
+  "defaults": {"dept": "017", "mainAccount": "1804", "bpoa": "2026", "epoa": "2026"},
+  "accounts": {
+    "411900": {"name": "Other Appropriations Realized"},
+    "445000": {"name": "Unapportioned - Unexpired Authority"},
+    "451000": {"name": "Apportionments"},
+    "461000": {"name": "Allotments - Realized Resources"},
+    "480100": {"name": "Undelivered Orders - Obligations, Unpaid"},
+    "490100": {"name": "Delivered Orders - Obligations, Unpaid"},
+    "490200": {"name": "Delivered Orders - Obligations, Paid"}
+  },
+  "legacy": [
+    {"id": "L01", "account": "411900", "drcr": "Dr", "amount": 750000},
+    {"id": "L02", "account": "461000", "drcr": "Cr", "amount": 200000},
+    {"id": "L03", "account": "480100", "drcr": "Cr", "amount": 175000},
+    {"id": "L04", "account": "490100", "drcr": "Cr", "amount": 110000},
+    {"id": "L05", "account": "490200", "drcr": "Cr", "amount": 165000},
+    {"id": "L06", "account": "451000", "drcr": "Cr", "amount": 50000},
+    {"id": "L07", "account": "445000", "drcr": "Cr", "amount": 50000}
+  ],
+  "erp": [
+    {"id": "L01", "account": "411900", "drcr": "Dr", "amount": 750000},
+    {"id": "L02", "account": "461000", "drcr": "Cr", "amount": 200000},
+    {"id": "L03", "account": "480100", "drcr": "Cr", "amount": 175000},
+    {"id": "L03", "account": "480100", "drcr": "Cr", "amount": 175000},
+    {"id": "L04", "account": "490200", "drcr": "Cr", "amount": 110000},
+    {"id": "L05", "account": "490200", "drcr": "Cr", "amount": 165000},
+    {"id": "L06", "account": "451000", "drcr": "Cr", "amount": 50000},
+    {"id": "L07", "account": "445000", "drcr": "Cr", "amount": 50000}
+  ],
+  "expected": {"legacy": {"dr": 750000, "cr": 750000}, "erp": {"dr": 750000, "cr": 925000}},
+  "errors": [
+    {"lineId": "L03", "type": "duplicate_record", "what": "The 175,000 credit to 480100 (Undelivered Orders - Obligations, Unpaid) appears once in the legacy ledger and twice in the ERP.", "why": "One order is obligated twice, tying up 175,000 of authority that is really available. Budgetary credits exceed debits by the same amount."},
+    {"lineId": "L04", "type": "wrong_mapping", "what": "The legacy ledger records a 110,000 credit in 490100 (Delivered Orders - Obligations, Unpaid). The ERP records it in 490200 (Delivered Orders - Obligations, Paid).", "why": "An unpaid delivery now looks paid. The 110,000 would drop off the list of items awaiting payment, so the vendor may not be paid, and the budgetary paid amount would no longer agree with disbursements."}
+  ]
+}

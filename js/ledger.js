@@ -61,7 +61,7 @@ export function diffLedgers(legacy, erp) {
 /** Returns a list of problems with a scenario file. Empty means it is sound. */
 export function validateScenario(scenario) {
   const problems = [];
-  for (const key of ['id', 'title', 'description', 'defaults', 'accounts', 'legacy', 'erp', 'expected', 'errors']) {
+  for (const key of ['id', 'title', 'level', 'description', 'defaults', 'accounts', 'legacy', 'erp', 'expected', 'errors']) {
     if (scenario[key] === undefined) problems.push(`Missing "${key}"`);
   }
   if (problems.length) return problems;
@@ -88,6 +88,15 @@ export function validateScenario(scenario) {
 
   if (new Set(legacy.map((l) => l.id)).size !== legacy.length) problems.push('Legacy line IDs must be unique');
   if (totals(legacy).difference !== 0) problems.push('Legacy ledger does not balance');
+  // Each funding string balances by itself, budgetary (4xxxxx) apart from proprietary.
+  const groups = {};
+  for (const line of legacy) {
+    const name = [...ATTRIBUTES.map((a) => line[a]), String(line.account).startsWith('4') ? 'budgetary' : 'proprietary'].join(' ');
+    (groups[name] ||= []).push(line);
+  }
+  for (const [name, lines] of Object.entries(groups)) {
+    if (totals(lines).difference !== 0) problems.push(`Legacy does not balance for ${name}`);
+  }
   if (!scenario.errors.length) problems.push('A scenario needs at least one planted error');
 
   const key = (e) => `${e.lineId}:${e.type}`;

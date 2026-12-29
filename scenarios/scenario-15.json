@@ -1,0 +1,48 @@
+{
+  "id": "scenario-15",
+  "title": "Scenario 15: Look-alike amounts",
+  "level": 3,
+  "description": "Many lines carry the same amounts. Match on the line ID and every attribute, not on dollars. All data is fictitious.",
+  "defaults": {"dept": "017", "mainAccount": "1804", "bpoa": "2026", "epoa": "2026"},
+  "accounts": {
+    "101000": {"name": "Fund Balance With Treasury"},
+    "131000": {"name": "Accounts Receivable"},
+    "141000": {"name": "Advances and Prepayments"},
+    "211000": {"name": "Accounts Payable", "verify": true},
+    "310000": {"name": "Unexpended Appropriations - Cumulative", "verify": true},
+    "331000": {"name": "Cumulative Results of Operations", "verify": true}
+  },
+  "legacy": [
+    {"id": "D1190", "account": "101000", "drcr": "Dr", "amount": 50000},
+    {"id": "D1276", "account": "101000", "drcr": "Dr", "amount": 50000},
+    {"id": "D1592", "account": "131000", "drcr": "Dr", "amount": 25000},
+    {"id": "D1900", "account": "131000", "drcr": "Dr", "amount": 25000},
+    {"id": "D2919", "account": "141000", "drcr": "Dr", "amount": 25000},
+    {"id": "D3412", "account": "211000", "drcr": "Cr", "amount": 25000},
+    {"id": "D3588", "account": "211000", "drcr": "Cr", "amount": 25000},
+    {"id": "D4423", "account": "310000", "drcr": "Cr", "amount": 100000},
+    {"id": "D4914", "account": "331000", "drcr": "Cr", "amount": 25000},
+    {"id": "D4927", "account": "101000", "drcr": "Dr", "amount": 50000, "bpoa": "2025", "epoa": "2025"},
+    {"id": "D7017", "account": "211000", "drcr": "Cr", "amount": 25000, "bpoa": "2025", "epoa": "2025"},
+    {"id": "D9541", "account": "331000", "drcr": "Cr", "amount": 25000, "bpoa": "2025", "epoa": "2025"}
+  ],
+  "erp": [
+    {"id": "D7017", "account": "211000", "drcr": "Cr", "amount": 25000, "bpoa": "2025", "epoa": "2025"},
+    {"id": "D4423", "account": "310000", "drcr": "Cr", "amount": 100000},
+    {"id": "D1190", "account": "101000", "drcr": "Dr", "amount": 50000, "bpoa": "2025", "epoa": "2025"},
+    {"id": "D1276", "account": "101000", "drcr": "Dr", "amount": 50000},
+    {"id": "D4927", "account": "101000", "drcr": "Dr", "amount": 50000, "bpoa": "2025", "epoa": "2025"},
+    {"id": "D1900", "account": "131000", "drcr": "Dr", "amount": 25000},
+    {"id": "D2919", "account": "131000", "drcr": "Dr", "amount": 25000},
+    {"id": "D3412", "account": "211000", "drcr": "Cr", "amount": 25000},
+    {"id": "D9541", "account": "331000", "drcr": "Cr", "amount": 25000, "bpoa": "2025", "epoa": "2025"},
+    {"id": "D4914", "account": "331000", "drcr": "Cr", "amount": 25000},
+    {"id": "D3588", "account": "211000", "drcr": "Cr", "amount": 25000}
+  ],
+  "expected": {"legacy": {"dr": 225000, "cr": 225000}, "erp": {"dr": 200000, "cr": 225000}},
+  "errors": [
+    {"lineId": "D1190", "type": "wrong_attribute", "what": "The ERP changed this 50,000 debit to 101000 (Fund Balance With Treasury): BPOA 2026 became 2025, EPOA 2026 became 2025.", "why": "50,000 of current-year funds now sits in the prior year. The current year looks short and the prior year looks richer than it is. Subtotal each Treasury account symbol on its own; each should balance, and this one would stop balancing."},
+    {"lineId": "D1592", "type": "missing_record", "what": "The 25,000 debit to 131000 (Accounts Receivable) is in the legacy ledger but not in the ERP.", "why": "One of two receivables with the same amount is gone. Matching by amount alone would pair the survivor with either legacy line and hide the loss. Reconcile on a unique transaction key."},
+    {"lineId": "D2919", "type": "wrong_mapping", "what": "The legacy ledger records a 25,000 debit in 141000 (Advances and Prepayments). The ERP records it in 131000 (Accounts Receivable).", "why": "An advance now looks like a receivable. Instead of waiting for goods or services, the organization appears to be waiting for cash, and may bill a party that owes none."}
+  ]
+}

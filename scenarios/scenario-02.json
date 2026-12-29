@@ -1,6 +1,7 @@
 {
   "id": "scenario-02",
   "title": "Scenario 2: Loaded twice",
+  "level": 1,
   "description": "A second migration run. Compare the legacy ledger with the ERP and find what broke. All data is fictitious.",
   "defaults": { "dept": "017", "mainAccount": "1806", "bpoa": "2026", "epoa": "2026" },
   "accounts": {

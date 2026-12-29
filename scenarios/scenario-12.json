@@ -1,0 +1,41 @@
+{
+  "id": "scenario-12",
+  "title": "Scenario 12: Budget authority",
+  "level": 2,
+  "description": "Budgetary balances only. The appropriation should equal the sum of where it stands. All data is fictitious.",
+  "defaults": {"dept": "017", "mainAccount": "1806", "bpoa": "2026", "epoa": "2026"},
+  "accounts": {
+    "411900": {"name": "Other Appropriations Realized"},
+    "445000": {"name": "Unapportioned - Unexpired Authority"},
+    "451000": {"name": "Apportionments"},
+    "461000": {"name": "Allotments - Realized Resources"},
+    "470000": {"name": "Commitments - Programs Subject to Apportionment"},
+    "480100": {"name": "Undelivered Orders - Obligations, Unpaid"},
+    "490100": {"name": "Delivered Orders - Obligations, Unpaid"},
+    "490200": {"name": "Delivered Orders - Obligations, Paid"}
+  },
+  "legacy": [
+    {"id": "L01", "account": "411900", "drcr": "Dr", "amount": 900000},
+    {"id": "L02", "account": "451000", "drcr": "Cr", "amount": 120000},
+    {"id": "L03", "account": "461000", "drcr": "Cr", "amount": 140000},
+    {"id": "L04", "account": "470000", "drcr": "Cr", "amount": 60000},
+    {"id": "L05", "account": "480100", "drcr": "Cr", "amount": 255000},
+    {"id": "L06", "account": "490100", "drcr": "Cr", "amount": 85000},
+    {"id": "L07", "account": "490200", "drcr": "Cr", "amount": 190000},
+    {"id": "L08", "account": "445000", "drcr": "Cr", "amount": 50000}
+  ],
+  "erp": [
+    {"id": "L01", "account": "411900", "drcr": "Dr", "amount": 900000},
+    {"id": "L02", "account": "451000", "drcr": "Cr", "amount": 120000},
+    {"id": "L03", "account": "461000", "drcr": "Cr", "amount": 140000},
+    {"id": "L05", "account": "490100", "drcr": "Cr", "amount": 255000},
+    {"id": "L06", "account": "490100", "drcr": "Cr", "amount": 85000},
+    {"id": "L07", "account": "490200", "drcr": "Cr", "amount": 190000},
+    {"id": "L08", "account": "445000", "drcr": "Cr", "amount": 50000}
+  ],
+  "expected": {"legacy": {"dr": 900000, "cr": 900000}, "erp": {"dr": 900000, "cr": 840000}},
+  "errors": [
+    {"lineId": "L04", "type": "missing_record", "what": "The 60,000 credit to 470000 (Commitments - Programs Subject to Apportionment) is in the legacy ledger but not in the ERP.", "why": "A 60,000 commitment is gone, so those funds look free to commit or obligate a second time. That is a funds control risk, and the budgetary accounts no longer balance."},
+    {"lineId": "L05", "type": "wrong_mapping", "what": "The legacy ledger records a 255,000 credit in 480100 (Undelivered Orders - Obligations, Unpaid). The ERP records it in 490100 (Delivered Orders - Obligations, Unpaid).", "why": "Orders not yet delivered now look delivered and awaiting payment. That overstates what is owed now and understates what is still on order by 255,000. It could also prompt payment for goods that have not arrived."}
+  ]
+}

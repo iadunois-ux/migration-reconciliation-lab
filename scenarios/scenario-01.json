@@ -1,6 +1,7 @@
 {
   "id": "scenario-01",
   "title": "Scenario 1: Three breaks in nine lines",
+  "level": 1,
   "description": "A nine-line legacy ledger was migrated to a new ERP. Compare the two and find what broke. All data is fictitious.",
   "defaults": { "dept": "017", "mainAccount": "1806", "bpoa": "2026", "epoa": "2026" },
   "accounts": {

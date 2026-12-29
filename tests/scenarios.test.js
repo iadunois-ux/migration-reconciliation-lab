@@ -55,3 +55,35 @@ test('totals do not drift on cents', () => {
   const lines = [0.1, 0.2].map((amount) => ({ drcr: 'Dr', amount }));
   assert.equal(totals(lines).dr, 0.3);
 });
+
+test('an account has the same title in every scenario', () => {
+  const seen = {};
+  for (const file of listed) {
+    for (const [number, account] of Object.entries(read(file).accounts)) {
+      seen[number] ||= JSON.stringify(account);
+      assert.equal(JSON.stringify(account), seen[number], `${file} ${number}`);
+    }
+  }
+});
+
+test('index.json matches each scenario id, level and title', () => {
+  for (const { file, id, level, title } of read('index.json').scenarios) {
+    const s = read(file);
+    assert.deepEqual([id, level, title], [s.id, s.level, s.title], file);
+    assert.ok([1, 2, 3].includes(level), file);
+  }
+});
+
+test('every error type is practiced in several scenarios', () => {
+  const count = {};
+  for (const file of listed) for (const e of read(file).errors) count[e.type] = (count[e.type] || 0) + 1;
+  for (const type of ['wrong_mapping', 'missing_record', 'wrong_attribute', 'duplicate_record']) {
+    assert.ok(count[type] >= 8, `${type}: ${count[type]}`);
+  }
+});
+
+test('validator rejects a funding string that does not balance', () => {
+  const s = read('scenario-01.json');
+  s.legacy[0].bpoa = '2025';
+  assert.match(validateScenario(s).join(), /does not balance for/);
+});

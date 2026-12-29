@@ -1,0 +1,49 @@
+{
+  "id": "scenario-10",
+  "title": "Scenario 10: Whose money is it?",
+  "level": 2,
+  "description": "A shared system holds balances for two departments. All data is fictitious.",
+  "defaults": {"dept": "017", "mainAccount": "1804", "bpoa": "2026", "epoa": "2026"},
+  "accounts": {
+    "101000": {"name": "Fund Balance With Treasury"},
+    "131000": {"name": "Accounts Receivable"},
+    "151100": {"name": "Operating Materials and Supplies Held for Use", "verify": true},
+    "175000": {"name": "Equipment"},
+    "211000": {"name": "Accounts Payable", "verify": true},
+    "310000": {"name": "Unexpended Appropriations - Cumulative", "verify": true},
+    "331000": {"name": "Cumulative Results of Operations", "verify": true}
+  },
+  "legacy": [
+    {"id": "L01", "account": "101000", "drcr": "Dr", "amount": 175000},
+    {"id": "L02", "account": "131000", "drcr": "Dr", "amount": 26000},
+    {"id": "L03", "account": "175000", "drcr": "Dr", "amount": 83000},
+    {"id": "L04", "account": "211000", "drcr": "Cr", "amount": 41000},
+    {"id": "L05", "account": "310000", "drcr": "Cr", "amount": 120000},
+    {"id": "L06", "account": "331000", "drcr": "Cr", "amount": 123000},
+    {"id": "L07", "account": "101000", "drcr": "Dr", "amount": 132000, "dept": "021", "mainAccount": "2020"},
+    {"id": "L08", "account": "131000", "drcr": "Dr", "amount": 14500, "dept": "021", "mainAccount": "2020"},
+    {"id": "L09", "account": "175000", "drcr": "Dr", "amount": 67000, "dept": "021", "mainAccount": "2020"},
+    {"id": "L10", "account": "211000", "drcr": "Cr", "amount": 33500, "dept": "021", "mainAccount": "2020"},
+    {"id": "L11", "account": "310000", "drcr": "Cr", "amount": 100000, "dept": "021", "mainAccount": "2020"},
+    {"id": "L12", "account": "331000", "drcr": "Cr", "amount": 80000, "dept": "021", "mainAccount": "2020"}
+  ],
+  "erp": [
+    {"id": "L01", "account": "101000", "drcr": "Dr", "amount": 175000},
+    {"id": "L02", "account": "131000", "drcr": "Dr", "amount": 26000},
+    {"id": "L03", "account": "151100", "drcr": "Dr", "amount": 83000},
+    {"id": "L04", "account": "211000", "drcr": "Cr", "amount": 41000},
+    {"id": "L05", "account": "310000", "drcr": "Cr", "amount": 120000},
+    {"id": "L06", "account": "331000", "drcr": "Cr", "amount": 123000},
+    {"id": "L07", "account": "101000", "drcr": "Dr", "amount": 132000, "dept": "021", "mainAccount": "2020"},
+    {"id": "L08", "account": "131000", "drcr": "Dr", "amount": 14500, "mainAccount": "2020"},
+    {"id": "L09", "account": "175000", "drcr": "Dr", "amount": 67000, "dept": "021", "mainAccount": "2020"},
+    {"id": "L11", "account": "310000", "drcr": "Cr", "amount": 100000, "dept": "021", "mainAccount": "2020"},
+    {"id": "L12", "account": "331000", "drcr": "Cr", "amount": 80000, "dept": "021", "mainAccount": "2020"}
+  ],
+  "expected": {"legacy": {"dr": 497500, "cr": 497500}, "erp": {"dr": 497500, "cr": 464000}},
+  "errors": [
+    {"lineId": "L03", "type": "wrong_mapping", "what": "The legacy ledger records an 83,000 debit in 175000 (Equipment). The ERP records it in 151100 (Operating Materials and Supplies Held for Use).", "why": "A piece of equipment has become supplies. Both are debit-balance assets, so nothing looks wrong in total, but equipment is normally depreciated and tracked in a property system, while supplies are expensed as used.", "verify": ["The treatment of each account under your agency's property and supply policy."]},
+    {"lineId": "L08", "type": "wrong_attribute", "what": "The ERP changed this 14,500 debit to 131000 (Accounts Receivable): Dept 021 became 017.", "why": "A receivable belonging to Department 021 is now recorded under 017. One department loses a claim it should collect and the other books one it does not own. Subtotal each Treasury account symbol on its own; each should balance, and this one would stop balancing."},
+    {"lineId": "L10", "type": "missing_record", "what": "The 33,500 credit to 211000 (Accounts Payable) is in the legacy ledger but not in the ERP.", "why": "A 33,500 liability for Department 021 is missing. A vendor may go unpaid, and interest penalties can follow late payment.", "verify": ["Whether late-payment interest applies to this type of payable."]}
+  ]
+}

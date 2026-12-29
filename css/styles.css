@@ -54,6 +54,9 @@ dialog h2 { margin-top: 0; }
 .choice[aria-pressed="true"] { border: 2px solid var(--accent); font-weight: 700; }
 .remove { color: var(--bad); }
 
+.progress { font-weight: 600; }
+.sort { margin: 0 0 8px; }
+label.sort select { width: auto; margin: 0 0 0 4px; }
 .big { font-size: 2rem; font-weight: 700; margin: 0; }
 .result { border-left-width: 6px; }
 .result.correct { border-left-color: var(--good); }

@@ -1,11 +1,13 @@
 import { ERROR_TYPES, expandLines, totals, validateScenario } from './ledger.js';
 import { scoreAttempt } from './scoring.js';
+import { generateScenario } from './generate.js';
+import { loadBest, saveBest } from './progress.js';
 
 const app = document.getElementById('app');
 const dialog = document.getElementById('flag-dialog');
 const money = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
-const state = { list: [], file: null, scenario: null, flags: {}, side: 'legacy' };
+const state = { list: [], file: null, scenario: null, flags: {}, side: 'legacy', sort: 'loaded' };
 
 /** Builds an element. Text is always inserted as text, never as HTML. */
 function h(tag, attrs = {}, ...children) {
@@ -38,9 +40,29 @@ const verifyTag = () => h('span', { class: 'verify' }, 'VERIFY');
 
 // ---------- Screen 1: introduction ----------
 
+const LEVELS = { 1: 'Foundations', 2: 'Intermediate', 3: 'Advanced' };
+
+function scenarioPicker() {
+  const best = loadBest();
+  const groups = Object.entries(LEVELS).map(([level, name]) =>
+    h('optgroup', { label: `Level ${level}: ${name}` },
+      state.list.filter((s) => String(s.level) === level).map((s) => h('option', { value: s.file, selected: s.file === state.file },
+        best[s.id] === undefined ? s.title : `${s.title} (best ${best[s.id]}%)`))));
+  const random = h('optgroup', { label: 'Random practice: a new ledger every time' },
+    Object.entries(LEVELS).map(([level, name]) =>
+      h('option', { value: `random:${level}`, selected: state.file === `random:${level}` }, `Random ${name.toLowerCase()} ledger`)));
+  return h('select', { id: 'scenario' }, groups, random);
+}
+
+function progressLine() {
+  const best = loadBest();
+  const done = state.list.filter((s) => best[s.id] !== undefined).length;
+  const perfect = state.list.filter((s) => best[s.id] === 100).length;
+  return h('p', { class: 'progress' }, `Completed ${done} of ${state.list.length} scenarios, ${perfect} with a perfect score. Progress is saved only in this browser.`);
+}
+
 function renderIntro() {
-  const picker = h('select', { id: 'scenario' },
-    state.list.map((s) => h('option', { value: s.file, selected: s.file === state.file }, s.title)));
+  const picker = scenarioPicker();
 
   show(
     h('section', { class: 'card' },
@@ -57,6 +79,7 @@ function renderIntro() {
         h('dt', {}, ERROR_TYPES.wrong_attribute), h('dd', {}, 'Dept, Main Account, BPOA or EPOA changed.'),
         h('dt', {}, ERROR_TYPES.duplicate_record), h('dd', {}, 'A line arrived in the ERP more than once.')),
       h('p', { class: 'hint' }, 'Scoring: 1 point for each broken line you flag, 1 more for the right type, minus 1 for each line you flag that is not broken. The lowest score is 0.'),
+      progressLine(),
       h('label', { for: 'scenario' }, 'Scenario'),
       picker,
       h('button', { class: 'primary', type: 'button', onclick: () => start(picker.value) }, 'Start')));
@@ -64,10 +87,13 @@ function renderIntro() {
 
 async function start(file) {
   try {
-    const scenario = await getJson(`scenarios/${file}`);
+    const level = file.startsWith('random:') ? Number(file.split(':')[1]) : 0;
+    const scenario = level
+      ? generateScenario(Math.floor(Math.random() * 1e6), level)
+      : await getJson(`scenarios/${file}`);
     const problems = validateScenario(scenario);
     if (problems.length) throw new Error(`${file} has problems: ${problems.join('; ')}`);
-    Object.assign(state, { file, scenario, flags: {}, side: 'legacy' });
+    Object.assign(state, { file, scenario, flags: {}, side: 'legacy', sort: 'loaded' });
     renderLedgers();
   } catch (error) {
     fail(error);
@@ -84,6 +110,7 @@ function cell(label, value, className) {
 
 function ledgerTable(side, title) {
   const lines = expandLines(state.scenario, side);
+  if (state.sort !== 'loaded') lines.sort((x, y) => x[state.sort].localeCompare(y[state.sort]) || x.id.localeCompare(y.id));
   const t = totals(lines);
   const rows = lines.map((line) => {
     const flag = state.flags[line.id];
@@ -139,6 +166,13 @@ function accountKey() {
     h('ul', {}, entries.map(([number, a]) => h('li', {}, `${number} ${a.name} `, a.verify && verifyTag()))));
 }
 
+function sortControl() {
+  const choices = [['loaded', 'As loaded'], ['id', 'Line ID'], ['account', 'USSGL account']];
+  return h('label', { class: 'sort' }, 'Sort both ledgers by ',
+    h('select', { onchange: (event) => { state.sort = event.target.value; refresh(null, '.sort select'); } },
+      choices.map(([value, label]) => h('option', { value, selected: state.sort === value }, label))));
+}
+
 function renderLedgers() {
   const count = Object.keys(state.flags).length;
   const tab = (side, label) => h('button', {
@@ -151,6 +185,7 @@ function renderLedgers() {
     h('h2', { class: 'scenario-title' }, state.scenario.title),
     h('p', {}, state.scenario.description),
     totalsSummary(),
+    sortControl(),
     h('div', { class: 'tabs', role: 'group', 'aria-label': 'Ledger shown' }, tab('legacy', 'Legacy'), tab('erp', 'ERP')),
     h('div', { class: 'ledgers', 'data-side': state.side },
       ledgerTable('legacy', 'Legacy ledger'),
@@ -163,13 +198,13 @@ function renderLedgers() {
 }
 
 /** Re-renders the ledgers without losing the scroll position or focus. */
-function refresh(focusId) {
+function refresh(focusId, focusSelector = '.tabs [aria-pressed="true"]') {
   const y = window.scrollY;
   renderLedgers();
   window.scrollTo(0, y);
   const target = focusId
     ? [...app.querySelectorAll(`tr[data-id="${focusId}"] button`)].find((b) => b.offsetParent)
-    : app.querySelector('.tabs [aria-pressed="true"]');
+    : app.querySelector(focusSelector);
   target?.focus({ preventScroll: true });
 }
 
@@ -219,18 +254,24 @@ function errorCard(result) {
     (result.verify || []).map((note) => h('p', { class: 'note' }, verifyTag(), ` ${note}`)));
 }
 
-/** Says which planted errors the debit and credit totals could reveal. */
+/** Says what the debit and credit totals could not reveal. */
 function takeaway() {
   const changesTotals = (e) => e.type === 'missing_record' || e.type === 'duplicate_record';
   const silent = state.scenario.errors.filter((e) => !changesTotals(e)).map((e) => e.lineId);
-  if (!silent.length) return null;
+  const offset = totals(expandLines(state.scenario, 'erp')).difference === 0
+    && state.scenario.errors.some(changesTotals);
+  if (!silent.length && !offset) return null;
   return h('div', { class: 'card takeaway' },
     h('h3', {}, 'Matching totals do not prove a clean migration'),
-    h('p', {}, `${silent.join(' and ')} left the debit and credit totals unchanged. Only a line-by-line, attribute-level comparison finds errors like these.`));
+    offset && h('p', {}, 'The ERP ledger balanced even though records were missing or repeated, because the errors offset each other.'),
+    silent.length > 0 && h('p', {}, `${silent.join(' and ')} could not change the debit and credit totals. Only a line-by-line, attribute-level comparison finds errors like these.`));
 }
 
 function renderResults() {
   const score = scoreAttempt(state.flags, state.scenario.errors);
+  const listed = state.list.findIndex((s) => s.file === state.file);
+  if (listed >= 0) saveBest(state.list[listed].id, score.percent);
+  const next = listed >= 0 ? state.list[listed + 1] : null;
   const missed = score.results.filter((r) => r.status === 'missed').length;
 
   show(
@@ -253,8 +294,16 @@ function renderResults() {
       h('h2', {}, 'Get new scenarios'),
       h('p', {}, 'Email signup is coming soon.')),
     h('div', { class: 'actions' },
-      h('button', { type: 'button', class: 'primary', onclick: () => start(state.file) }, 'Try again'),
+      next && h('button', { type: 'button', class: 'primary', onclick: () => start(next.file) }, 'Next scenario'),
+      listed < 0 && h('button', { type: 'button', class: 'primary', onclick: () => start(state.file) }, 'New random ledger'),
+      h('button', { type: 'button', onclick: retry }, 'Try again'),
       h('button', { type: 'button', onclick: renderIntro }, 'Choose a scenario')));
+}
+
+/** Same ledger, flags cleared. */
+function retry() {
+  Object.assign(state, { flags: {}, side: 'legacy' });
+  renderLedgers();
 }
 
 // ---------- Start ----------

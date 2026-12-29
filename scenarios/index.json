@@ -1,7 +1,22 @@
 {
   "scenarios": [
-    { "file": "scenario-01.json", "title": "Scenario 1: Three breaks in nine lines" },
-    { "file": "scenario-02.json", "title": "Scenario 2: Loaded twice" },
-    { "file": "scenario-03.json", "title": "Scenario 3: In balance, still broken" }
+    {"file": "scenario-01.json", "id": "scenario-01", "level": 1, "title": "Scenario 1: Three breaks in nine lines"},
+    {"file": "scenario-02.json", "id": "scenario-02", "level": 1, "title": "Scenario 2: Loaded twice"},
+    {"file": "scenario-03.json", "id": "scenario-03", "level": 2, "title": "Scenario 3: In balance, still broken"},
+    {"file": "scenario-04.json", "id": "scenario-04", "level": 1, "title": "Scenario 4: Payables crosswalk"},
+    {"file": "scenario-05.json", "id": "scenario-05", "level": 1, "title": "Scenario 5: Advance or expense"},
+    {"file": "scenario-06.json", "id": "scenario-06", "level": 1, "title": "Scenario 6: Warehouse balances"},
+    {"file": "scenario-07.json", "id": "scenario-07", "level": 1, "title": "Scenario 7: One line, big effect"},
+    {"file": "scenario-08.json", "id": "scenario-08", "level": 2, "title": "Scenario 8: Two years of O&M"},
+    {"file": "scenario-09.json", "id": "scenario-09", "level": 2, "title": "Scenario 9: Multi-year money"},
+    {"file": "scenario-10.json", "id": "scenario-10", "level": 2, "title": "Scenario 10: Whose money is it?"},
+    {"file": "scenario-11.json", "id": "scenario-11", "level": 2, "title": "Scenario 11: Property and software"},
+    {"file": "scenario-12.json", "id": "scenario-12", "level": 2, "title": "Scenario 12: Budget authority"},
+    {"file": "scenario-13.json", "id": "scenario-13", "level": 2, "title": "Scenario 13: Obligations in flight"},
+    {"file": "scenario-14.json", "id": "scenario-14", "level": 3, "title": "Scenario 14: Both sides of the books"},
+    {"file": "scenario-15.json", "id": "scenario-15", "level": 3, "title": "Scenario 15: Look-alike amounts"},
+    {"file": "scenario-16.json", "id": "scenario-16", "level": 3, "title": "Scenario 16: Three appropriations"},
+    {"file": "scenario-17.json", "id": "scenario-17", "level": 3, "title": "Scenario 17: Balanced on purpose?"},
+    {"file": "scenario-18.json", "id": "scenario-18", "level": 3, "title": "Scenario 18: Year-end capstone"}
   ]
 }

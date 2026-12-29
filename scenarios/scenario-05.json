@@ -1,0 +1,40 @@
+{
+  "id": "scenario-05",
+  "title": "Scenario 5: Advance or expense",
+  "level": 1,
+  "description": "A travel and contractor advance balance was migrated with the rest of the books. All data is fictitious.",
+  "defaults": {"dept": "017", "mainAccount": "1806", "bpoa": "2026", "epoa": "2026"},
+  "accounts": {
+    "101000": {"name": "Fund Balance With Treasury"},
+    "141000": {"name": "Advances and Prepayments"},
+    "175000": {"name": "Equipment"},
+    "211000": {"name": "Accounts Payable", "verify": true},
+    "310000": {"name": "Unexpended Appropriations - Cumulative", "verify": true},
+    "331000": {"name": "Cumulative Results of Operations", "verify": true},
+    "610000": {"name": "Operating Expenses/Program Costs", "verify": true}
+  },
+  "legacy": [
+    {"id": "L01", "account": "101000", "drcr": "Dr", "amount": 185000},
+    {"id": "L02", "account": "141000", "drcr": "Dr", "amount": 22000},
+    {"id": "L03", "account": "610000", "drcr": "Dr", "amount": 96000},
+    {"id": "L04", "account": "175000", "drcr": "Dr", "amount": 54000},
+    {"id": "L05", "account": "211000", "drcr": "Cr", "amount": 31000},
+    {"id": "L06", "account": "310000", "drcr": "Cr", "amount": 240000},
+    {"id": "L07", "account": "331000", "drcr": "Cr", "amount": 86000}
+  ],
+  "erp": [
+    {"id": "L01", "account": "101000", "drcr": "Dr", "amount": 185000},
+    {"id": "L02", "account": "610000", "drcr": "Dr", "amount": 22000},
+    {"id": "L03", "account": "610000", "drcr": "Dr", "amount": 96000},
+    {"id": "L04", "account": "175000", "drcr": "Dr", "amount": 54000},
+    {"id": "L05", "account": "211000", "drcr": "Cr", "amount": 31000},
+    {"id": "L05", "account": "211000", "drcr": "Cr", "amount": 31000},
+    {"id": "L06", "account": "310000", "drcr": "Cr", "amount": 240000},
+    {"id": "L07", "account": "331000", "drcr": "Cr", "amount": 86000}
+  ],
+  "expected": {"legacy": {"dr": 357000, "cr": 357000}, "erp": {"dr": 357000, "cr": 388000}},
+  "errors": [
+    {"lineId": "L02", "type": "wrong_mapping", "what": "The legacy ledger records a 22,000 debit in 141000 (Advances and Prepayments). The ERP records it in 610000 (Operating Expenses/Program Costs).", "why": "An advance is money paid before goods or services are received, so it is an asset until it is liquidated. Recording it as expense overstates cost by 22,000 and removes the item that someone must follow up and clear."},
+    {"lineId": "L05", "type": "duplicate_record", "what": "The 31,000 credit to 211000 (Accounts Payable) appears once in the legacy ledger and twice in the ERP.", "why": "The same 31,000 is now owed twice in the books, which risks a duplicate payment. Credits exceed debits by 31,000. Confirm which source file carried the line twice before removing it."}
+  ]
+}
