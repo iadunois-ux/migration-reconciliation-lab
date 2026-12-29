@@ -67,11 +67,12 @@ Each error needs `what` and `why`; `verify` is an optional list of open points.
 
 ## Open VERIFY items
 
-Account titles for 101000, 131000, 141000, 152100, 175000, 183000, 411900,
-445000, 451000, 461000, 470000, 480100, 490100 and 490200 were checked against
-web search summaries only, not the chart itself. These are tagged VERIFY in the app:
+Account titles and normal balances for every account used were checked against
+the chart of accounts in the Treasury Financial Manual USSGL supplement
+(Bulletin No. 2025-08, FY 2025 and FY 2026). Recheck them when Treasury revises it.
 
-- Account titles: 151100, 172000, 175900, 211000, 221000, 310000, 331000, 570000, 610000.
+Still open, and tagged VERIFY in the app:
+
 - The points listed under `verify` in the scenario files. Search for `"verify": [`.
 
 Also confirm the Treasury account symbols and periods used (017-1319, 1506, 1804,

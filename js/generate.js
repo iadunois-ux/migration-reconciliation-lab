@@ -8,11 +8,11 @@ const ACCOUNTS = {
   152100: { name: 'Inventory Purchased for Resale', side: 'Dr' },
   175000: { name: 'Equipment', side: 'Dr' },
   183000: { name: 'Internal-Use Software', side: 'Dr' },
-  610000: { name: 'Operating Expenses/Program Costs', side: 'Dr', verify: true },
-  211000: { name: 'Accounts Payable', side: 'Cr', verify: true },
-  221000: { name: 'Accrued Funded Payroll and Leave', side: 'Cr', verify: true },
-  310000: { name: 'Unexpended Appropriations - Cumulative', side: 'Cr', verify: true },
-  331000: { name: 'Cumulative Results of Operations', side: 'Cr', verify: true },
+  610000: { name: 'Operating Expenses/Program Costs', side: 'Dr' },
+  211000: { name: 'Accounts Payable', side: 'Cr' },
+  221000: { name: 'Accrued Funded Payroll and Leave', side: 'Cr' },
+  310000: { name: 'Unexpended Appropriations - Cumulative', side: 'Cr' },
+  331000: { name: 'Cumulative Results of Operations', side: 'Cr' },
 };
 
 const FUNDS = [
@@ -124,7 +124,7 @@ export function generateScenario(seed, level) {
     description: 'A practice ledger generated just now. All data is fictitious.',
     defaults: {},
     accounts: Object.fromEntries(used.map((n) => [n, {
-      name: ACCOUNTS[n].name, ...(ACCOUNTS[n].verify && { verify: true }),
+      name: ACCOUNTS[n].name,
     }])),
     legacy,
     erp,
